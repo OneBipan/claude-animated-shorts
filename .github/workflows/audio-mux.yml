@@ -31,7 +31,7 @@ jobs:
           : > list.txt; SUM=0
           for I in $(seq 0 $((N-1))); do
             F=parts/part_$(printf %02d $I).mp4; FROM=$(( I * TOTAL / N )); TO=$(( (I + 1) * TOTAL / N - 1 )); WANT=$((TO-FROM+1))
-            GOT=$(ffprobe -v error -select_streams v:0 -count_packets -show_entries stream=nb_read_packets -of csv=p=0 $F)
+            GOT=$(ffprobe -v error -select_streams v:0 -count_packets -show_entries stream=nb_read_packets -of default=nw=1:nk=1 $F)
             ffmpeg -v error -i $F -f null - 2>err.txt; [ ! -s err.txt ] || { echo "decode errors $F"; exit 1; }
             [ "$GOT" = "$WANT" ] || { echo "$F has $GOT frames, want $WANT ($FROM-$TO)"; exit 1; }
             echo "$F ok $FROM-$TO $GOT"; SUM=$((SUM+GOT)); echo "file '$F'" >> list.txt
@@ -44,7 +44,7 @@ jobs:
           ffmpeg -v error -f concat -safe 0 -i list.txt -an -c:v copy video.mp4
           ffmpeg -v error -i video.mp4 -i audio/mix.wav -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k -movflags +faststart -shortest final/bridge_short.mp4
           ffprobe -v error -show_entries format=duration:stream=codec_type,nb_frames,width,height,sample_rate -of compact final/bridge_short.mp4
-          V=$(ffprobe -v error -select_streams v -count_packets -show_entries stream=nb_read_packets -of csv=p=0 final/bridge_short.mp4); [ "$V" = 2025 ]
+          V=$(ffprobe -v error -select_streams v -count_packets -show_entries stream=nb_read_packets -of default=nw=1:nk=1 final/bridge_short.mp4); [ "$V" = 2025 ]
           ffmpeg -nostats -i final/bridge_short.mp4 -map 0:a -af ebur128 -f null - 2>&1 | grep -A3 "Integrated" | head -4
           cp voice/words.json voice/fit.json audio/cues.md final/ 2>/dev/null || true
       - uses: actions/upload-artifact@v4

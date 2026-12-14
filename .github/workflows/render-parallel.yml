@@ -37,7 +37,7 @@ jobs:
           FROM=$(( I * TOTAL / N )); TO=$(( (I + 1) * TOTAL / N - 1 ))
           echo "frames $FROM-$TO of $TOTAL"
           mkdir -p out && node scripts/ci-render.mjs out/part_$(printf %02d $I).mp4 "${{ inputs.scale }}" $FROM $TO 2>&1 | { grep --line-buffered -v "404" || true; }
-          GOT=$(ffprobe -v error -select_streams v:0 -count_packets -show_entries stream=nb_read_packets -of csv=p=0 out/part_$(printf %02d $I).mp4)
+          GOT=$(ffprobe -v error -select_streams v:0 -count_packets -show_entries stream=nb_read_packets -of default=nw=1:nk=1 out/part_$(printf %02d $I).mp4)
           [ "$GOT" = "$((TO-FROM+1))" ] || { echo "chunk has $GOT frames, want $((TO-FROM+1))"; exit 1; }
       - uses: actions/upload-artifact@v4
         with: { name: "part-${{ matrix.i }}", path: out/, retention-days: 3 }
@@ -51,7 +51,7 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
           ls parts/*.mp4 | sort | sed "s/^/file '/;s/$/'/" > list.txt
           mkdir -p final && ffmpeg -v error -f concat -safe 0 -i list.txt -an -c copy final/bridge_silent.mp4
-          V=$(ffprobe -v error -select_streams v -count_packets -show_entries stream=nb_read_packets -of csv=p=0 final/bridge_silent.mp4)
+          V=$(ffprobe -v error -select_streams v -count_packets -show_entries stream=nb_read_packets -of default=nw=1:nk=1 final/bridge_silent.mp4)
           TOTAL=2025; [ "$V" = "$TOTAL" ] || { echo "joined $V frames, want $TOTAL"; exit 1; }
           ffprobe -v error -show_entries format=duration:stream=width,height,nb_frames -of compact final/bridge_silent.mp4
       - uses: actions/upload-artifact@v4
