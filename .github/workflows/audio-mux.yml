@@ -5,6 +5,7 @@ on:
     inputs:
       runs: { description: "render runs holding the parts (later run wins)", default: "49140659709 49155086612" }
       voice: { description: "kokoro voice", default: "am_michael" }
+      cartoon_run: { description: "optional: a cartoon.yml run id; mux its cartoon-final video instead of the Remotion parts", default: "" }
 permissions: { contents: read, actions: read }
 jobs:
   mux:
@@ -21,7 +22,23 @@ jobs:
         run: python scripts/make_voice.py && python scripts/words.py
       - name: music + sfx + mix (repo audio code)
         run: cd audio && python mix.py && ls -la
+      - name: fetch and verify the cartoon video
+        if: inputs.cartoon_run != ''
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          set -euo pipefail
+          gh run download ${{ inputs.cartoon_run }} -R ${{ github.repository }} -n cartoon-final -D cart
+          V=$(ffprobe -v error -select_streams v -count_packets -show_entries stream=nb_read_packets -of default=nw=1:nk=1 cart/cartoon.mp4)
+          [ "$V" = 2025 ] || { echo "cartoon video has $V frames, want 2025"; exit 1; }
+          mkdir -p final
+          ffmpeg -v error -i cart/cartoon.mp4 -i audio/mix.wav -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k -movflags +faststart final/bridge_cartoon.mp4
+          ffprobe -v error -show_entries format=duration:stream=codec_type,nb_frames,width,height,sample_rate -of compact final/bridge_cartoon.mp4
+          V=$(ffprobe -v error -select_streams v -count_packets -show_entries stream=nb_read_packets -of default=nw=1:nk=1 final/bridge_cartoon.mp4); [ "$V" = 2025 ]
+          ffmpeg -nostats -i final/bridge_cartoon.mp4 -map 0:a -af ebur128 -f null - 2>&1 | grep -A3 "Integrated" | head -4
+          ffmpeg -v error -y -i final/bridge_cartoon.mp4 -vf "fps=1,scale=270:-1,tile=8x9:padding=4:margin=8:color=white" -frames:v 1 final/contact_sheet.png
+          cp voice/words.json voice/fit.json audio/cues.md final/ 2>/dev/null || true
       - name: fetch and verify video parts
+        if: inputs.cartoon_run == ''
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           set -euo pipefail
@@ -38,6 +55,7 @@ jobs:
           done
           [ "$SUM" = "$TOTAL" ] || { echo "total $SUM != $TOTAL"; exit 1; }
       - name: stitch + mux
+        if: inputs.cartoon_run == ''
         run: |
           set -euo pipefail
           mkdir -p final
@@ -48,4 +66,4 @@ jobs:
           ffmpeg -nostats -i final/bridge_short.mp4 -map 0:a -af ebur128 -f null - 2>&1 | grep -A3 "Integrated" | head -4
           cp voice/words.json voice/fit.json audio/cues.md final/ 2>/dev/null || true
       - uses: actions/upload-artifact@v4
-        with: { name: bridge-final, path: final/, retention-days: 7 }
+        with: { name: "${{ inputs.cartoon_run != '' && 'bridge-cartoon-final' || 'bridge-final' }}", path: final/, retention-days: 7 }
