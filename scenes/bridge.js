@@ -353,7 +353,7 @@ const S6c = f => { const F = Fz(6, f); return zoomS([3, D0 + 1.1, F - 6.2], [0, 
 const S7a = f => { const F = Fz(7, f); return zoomS([-3.0, D0 + 1.4, F - 11], [0, D0 + 1.7, F + 3], 46, pushK(f, 823, 0.002), {roll: -0.03}); };
 const S7b = f => { const F = Fz(7, f); return dolly([-5.4, D0 + 4.6, F - 2.0], [-2.7, D0 + 3.4, F + 2.5], pushK(f, 871, 0.003), {fov: 40, roll: 0.02}); };
 const S7c = f => { const F = Fz(7, f); return dolly([0, D0 + 1.8, F - 3.7], [0, D0 + 1.75, F + 0.3], pushK(f, 925, 0.0025), {fov: 36}); };
-const S8a = f => dolly([ANCHOR[0] - 1.0, ANCHOR[1] + 0.32, ANCHOR[2] - 1.05], [ANCHOR[0] - 0.05, ANCHOR[1] - 0.02, ANCHOR[2]], pushK(f, 987, 0.0025, 0.006, 35), {fov: 36});
+const S8a = f => dolly([ANCHOR[0] - 0.4, ANCHOR[1] + 0.6, ANCHOR[2] - 3.0], [ANCHOR[0], ANCHOR[1] + 0.05, ANCHOR[2]], pushK(f, 987, 0.0025, 0.006, 35), {fov: 34});
 const S8b = f => { const u = glide((f - 1039) / 22); return {pos: [0.9, D0 + 2.2 + 0.3 * u, -41.2 - 0.4 * u], look: [-2.9 - 0.2 * u, ANCHOR[1] + 1.6 + 1.0 * u, -35 + 1.2 * u], fov: 38, roll: 0.04}; };
 const S8c = f => dolly([4.5, 15, -45], [0, 3.2, -14], pushK(f, 1062, 0.0025), {fov: 42});
 const S8d = f => dolly([7.5, 2.4, -25], [0, 2.0, -17.5], pushK(f, 1099, 0.002), {fov: 44, roll: -0.04});
