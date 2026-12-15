@@ -136,7 +136,7 @@ for (const s of [-1, 1]) {
   add(new THREE.CylinderGeometry(0.05, 0.05, 2.4, 8), M.rail, [0, D0 + 10.7, s * 27]);
   const fl = new THREE.Shape(); fl.moveTo(0, 0); fl.lineTo(1.3, -0.35); fl.lineTo(0, -0.7);
   add(new THREE.ShapeGeometry(fl), M.flag, [0.05, D0 + 11.85, s * 27], [0, -Math.PI / 2 * s, 0], false);
-  for (const x of [-2.7, 2.7]) box(1.3, 0.7, 1.3, M.tower, [x, D0 + 0.35, s * 37], 0.05);                  // anchorages
+  for (const x of [-2.7, 2.7]) box(1.3, 0.28, 1.3, M.tower, [x, D0 + 0.14, s * 37], 0.05);                 // anchorages (low plinths: the bolt stands clear above)
 }
 // deck, rails, posts (segments re-posed every frame)
 const NSEG = 56, deckSegs = [];
@@ -199,8 +199,8 @@ const SIGN = [2.35, D0 + 1.55, -31.0];
 const signParts = [add(new THREE.CylinderGeometry(0.06, 0.06, 1.6, 8), M.rail, [SIGN[0] - 0.55, D0 + 0.8, SIGN[2] + 0.05]),
   add(new THREE.CylinderGeometry(0.06, 0.06, 1.6, 8), M.rail, [SIGN[0] + 0.55, D0 + 0.8, SIGN[2] + 0.05]), box(1.6, 0.9, 0.06, M.sign, SIGN, 0.01)];   // only after the rule (shots 14-15)
 const hammer = {h: add(cyl, M.rail, [0, 0, 0]), k: add(new THREE.BoxGeometry(0.16, 0.07, 0.07), M.iron, [0, 0, 0])};
-box(1.3, 0.5, 0.8, M.plank, [-3.8, D0 + 0.65, -38.0], 0.03, [0, 0.6, 0]);
-for (const s of [-1, 1]) add(new THREE.CylinderGeometry(0.35, 0.35, 0.08, 16), M.rail, [-3.8 + s * 0.42 * Math.cos(0.6), D0 + 0.35, -38.0 - s * 0.42 * Math.sin(0.6)], [Math.PI / 2, 0, -0.6 + Math.PI / 2]);
+const cartParts = [box(1.3, 0.5, 0.8, M.plank, [-3.8, D0 + 0.65, -38.0], 0.03, [0, 0.6, 0])];
+for (const s of [-1, 1]) cartParts.push(add(new THREE.CylinderGeometry(0.35, 0.35, 0.08, 16), M.rail, [-3.8 + s * 0.42 * Math.cos(0.6), D0 + 0.35, -38.0 - s * 0.42 * Math.sin(0.6)], [Math.PI / 2, 0, -0.6 + Math.PI / 2]));
 
 // ---------------- the lights ----------------
 const hemi = new THREE.HemisphereLight('#fff6e6', '#7a8a6a', 1.15); scene.add(hemi);
@@ -552,7 +552,7 @@ function shot(id) {
       if (id === 12) swingAt(t);
       if (id === 14) { bankSoldiers(t); officerAt(t); }
       if (id === 15) tourists(t);
-      kid.visible = id === 12; parent.visible = id === 12; signParts.forEach(m => { m.visible = id >= 14; });
+      kid.visible = id === 12; parent.visible = id === 12; signParts.forEach(m => { m.visible = id >= 14; }); cartParts.forEach(m => { m.visible = id === 14; });
       if (id !== 12) { kid.position.y = parent.position.y = -50; }
     }};
 }
