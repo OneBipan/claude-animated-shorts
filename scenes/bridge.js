@@ -73,7 +73,7 @@ const cobble = tex(512, 512, (g, w, h) => {
 }, [2, 24]);
 const waterT = tex(1024, 1024, (g, w, h) => {
   g.fillStyle = '#4f8fb0'; g.fillRect(0, 0, w, h); brush(g, w, h, '#5d9dbd', 160, 70, 0.35); brush(g, w, h, '#427f9f', 100, 60, 0.3);
-  for (let i = 0; i < 70; i++) { const x = rnd() * w, y = rnd() * h, l = 30 + rnd() * 70; line(g, x, y, x + l, y + (rnd() - 0.5) * 6, 5, 'rgba(225,244,255,0.75)'); }
+  for (let i = 0; i < 45; i++) { const x = rnd() * w, y = rnd() * h, l = 24 + rnd() * 40; line(g, x, y, x + l, y + (rnd() - 0.5) * 4, 4, 'rgba(225,244,255,0.55)'); }
 }, [10, 4]);
 const houseTex = (wall, trim) => tex(512, 512, (g, w, h) => {
   g.fillStyle = wall; g.fillRect(0, 0, w, h); brush(g, w, h, shade(wall, 0.05), 50, 50, 0.3); brush(g, w, h, shade(wall, -0.06), 30, 40, 0.25);
@@ -102,7 +102,7 @@ const M = {
   deck: paint({map: planks}), rail: paint({color: '#6b4a32'}), iron: paint({color: '#3a3f47', roughness: 0.6, metalness: 0.3}),
   tower: paint({map: stone('#c9b48f')}), quay: paint({map: stone('#a99a82', 5, 6)}), grass: paint({map: grassT}), road: paint({map: cobble}),
   water: paint({map: waterT, roughness: 0.5, color: '#ffffff'}), splash: paint({color: '#eef8ff', emissive: '#bfe4ff', emissiveIntensity: 0.25}),
-  bolt: paint({color: '#5a5f66', roughness: 0.5, metalness: 0.4}), crack: paint({color: '#c8743a', emissive: '#ff8a3c', emissiveIntensity: 0.6}),
+  bolt: paint({color: '#b9c0c8', roughness: 0.35, metalness: 0.5, emissive: '#30343a', emissiveIntensity: 0.4}), lug: paint({color: '#6d737c', roughness: 0.6, metalness: 0.3}), crack: paint({color: '#c8743a', emissive: '#ff8a3c', emissiveIntensity: 0.6}),
   trunk: paint({color: '#6b4a32'}), leaf: paint({color: '#5f9a48'}), leaf2: paint({color: '#4f8a3f'}), sign: paint({map: signT}),
   hat: paint({color: '#1f2026'}), plank: paint({color: '#a8784a'}), star: new THREE.MeshBasicMaterial({color: '#ffd84a', toneMapped: false}),
   flag: paint({color: '#c73a2c', side: THREE.DoubleSide}), seat: paint({color: '#b5552f'}),
@@ -150,14 +150,15 @@ for (let i = 0; i < NSEG; i++) {
 // chains, hangers, backstays
 const CH = 27, chains = [-2.7, 2.7].map(x => ({x, segs: Array.from({length: CH}, () => rod(M.iron, 0.09))}));
 const hangers = []; for (const x of [-2.7, 2.7]) for (let z = -25; z <= 25; z += 2) hangers.push({x, z, m: rod(M.iron, 0.025)});
-const stays = []; for (const x of [-2.7, 2.7]) for (const s of [-1, 1]) stays.push({x, s, m: rod(M.iron, 0.1)});
+const stays = []; for (const x of [-2.7, 2.7]) for (const s of [-1, 1]) stays.push({x, s, m: rod(M.iron, 0.075)});
 // the bolt at the near-left anchorage: an eye on the stay, a fat bolt through it, a crack that glows at the snap
 const eye = add(new THREE.TorusGeometry(0.2, 0.06, 10, 24), M.iron, [ANCHOR[0], ANCHOR[1], ANCHOR[2]], [0, Math.PI / 2, 0]);
-const boltA = add(new THREE.CylinderGeometry(0.075, 0.075, 0.42, 14), M.bolt, ANCHOR, [0, 0, Math.PI / 2]);
-const boltB = add(new THREE.CylinderGeometry(0.075, 0.075, 0.42, 14), M.bolt, ANCHOR, [0, 0, Math.PI / 2]);
-const boltHead = add(new THREE.CylinderGeometry(0.14, 0.14, 0.09, 6), M.bolt, [ANCHOR[0] - 0.42, ANCHOR[1], ANCHOR[2]], [0, 0, Math.PI / 2]);
-const lugs = [-1, 1].map(s => box(0.08, 0.6, 0.5, M.iron, [ANCHOR[0] + s * 0.24, ANCHOR[1] - 0.12, ANCHOR[2]], 0.01));
-const crack = add(new THREE.BoxGeometry(0.02, 0.155, 0.155), M.crack, ANCHOR, [0, 0, 0], false);
+const boltA = add(new THREE.CylinderGeometry(0.07, 0.07, 0.36, 16), M.bolt, ANCHOR, [0, 0, Math.PI / 2]);     // the half with the head (x < +0.13)
+const boltB = add(new THREE.CylinderGeometry(0.07, 0.07, 0.24, 16), M.bolt, ANCHOR, [0, 0, Math.PI / 2]);     // the half with the nut
+const boltHead = add(new THREE.CylinderGeometry(0.15, 0.15, 0.1, 6), M.bolt, ANCHOR, [0, 0, Math.PI / 2]);
+const boltNut = add(new THREE.CylinderGeometry(0.13, 0.13, 0.09, 6), M.bolt, ANCHOR, [0, 0, Math.PI / 2]);
+const lugs = [-1, 1].map(s => box(0.08, 0.55, 0.46, M.lug, [ANCHOR[0] + s * 0.24, ANCHOR[1] - 0.14, ANCHOR[2]], 0.01));
+const crack = add(new THREE.CylinderGeometry(0.075, 0.075, 0.025, 16), M.crack, ANCHOR, [0, 0, Math.PI / 2], false);
 
 // the town: rows of houses on both banks, a church, trees, hills
 function house(x, z, w, h, d, i, face) {
@@ -167,9 +168,12 @@ function house(x, z, w, h, d, i, face) {
   const roof = add(r, ROOF[i % ROOF.length], [x, D0 + h + h * 0.19, z]); roof.scale.set(1.18, 1, 1.12); roof.rotation.y = face;
 }
 let hi = 0;
-for (const s of [-1, 1]) for (const [zr, h0] of [[33, 5.5], [43, 7], [53, 8.5]]) for (let x = -95; x <= 95; x += 7.6) {
-  if (Math.abs(x) < 6) continue;
-  const w = 5.4 + hh(hi, 1) * 1.6, h = h0 + hh(hi, 2) * 2.5, d = 6;
+// the near bank by the bridge is an open square (the aerial and bank cameras stand there); no house within 10 m of a lens
+const LENS = [[17, -52], [10, -42], [5, -31], [14, -47], [4.5, -45], [-4.7, -40.4], [1.3, -36.6], [0.9, -41.2], [-2.35, -38.9], [17, -44], [PARK[0] - 0.25, PARK[2] - 9], [PARK[0] - 1.05, PARK[2] - 7.5]];
+const clear = (x, z, r = 10) => LENS.every(([a, b]) => Math.hypot(x - a, z - b) > r);
+for (const s of [-1, 1]) for (const [zr, h0] of [[33, 4.5], [43, 5.5], [53, 6.5]]) for (let x = -95; x <= 95; x += 7.6) {
+  if (Math.abs(x) < 6 || (s < 0 && Math.abs(x) < 26) || !clear(x, s * zr)) { hi++; continue; }
+  const w = 5.4 + hh(hi, 1) * 1.6, h = h0 + hh(hi, 2) * 2, d = 6;
   house(x + (hh(hi, 3) - 0.5), s * (zr + hh(hi, 4) * 1.5), w, h, d, hi, s > 0 ? 0 : Math.PI); hi++;
 }
 // church on the far bank
@@ -178,18 +182,18 @@ add(new THREE.ConeGeometry(3.4, 9, 4, 1), ROOF[3], [-16, D0 + 16.5, 48.5], [0, M
 function tree(x, z, s = 1) { add(new THREE.CylinderGeometry(0.18 * s, 0.24 * s, 2.2 * s, 8), M.trunk, [x, D0 + 1.1 * s, z]);
   add(new THREE.SphereGeometry(1.5 * s, 14, 10), hh(x, z) > 0.5 ? M.leaf : M.leaf2, [x, D0 + 3.0 * s, z]);
   add(new THREE.SphereGeometry(1.0 * s, 12, 9), M.leaf, [x + 0.8 * s, D0 + 2.5 * s, z + 0.3 * s]); }
-for (const [x, z] of [[-9, 30], [10, 30.5], [-24, 29.8], [26, 30.2], [-9, -30], [11, -30.4], [-30, -30], [30, -29.8], [44, 30], [-45, -30]]) tree(x, z, 0.9);
+for (const [x, z] of [[-9, 30], [10, 30.5], [-24, 29.8], [26, 30.2], [-9, -30], [11, -30.4], [-30, -30], [30, -29.8], [44, 30], [-45, -30], [-14, -40], [-20, -50], [22, -36], [-9, -55], [-28, -42]]) tree(x, z, 0.9);
 for (const s of [-1, 1]) for (let i = 0; i < 6; i++) add(new THREE.SphereGeometry(40, 20, 12), paint({color: i % 2 ? '#8fb172' : '#7ea463'}), [-150 + i * 60, D0 - 26, s * 118]);
 
 // the park with the swing (shot 12)
 const PX = PARK[0] + 0.55, PZ = PARK[2], PIV = [PX, D0 + 2.7, PZ];
 for (const z of [PZ - 1.1, PZ + 1.1]) for (const s of [-1, 1]) { const m = rod(M.rail, 0.06); seg(m, [PX + s * 1.6, D0, z], [PX, D0 + 2.8, z], 0.06); }
 { const m = rod(M.rail, 0.07); seg(m, [PX, D0 + 2.75, PZ - 1.3], [PX, D0 + 2.75, PZ + 1.3], 0.07); }
-const ropes = [-0.28, 0.28].map(() => rod(M.trunk, 0.018));
+const ropes = [-0.28, 0.28].map(dz => { const m = rod(M.trunk, 0.018); seg(m, [PIV[0], PIV[1], PIV[2] + dz], [PIV[0], PIV[1] - 2.15, PIV[2] + dz], 0.018); return m; });
 const seat = add(new THREE.BoxGeometry(0.5, 0.06, 0.62), M.seat, [PX, D0 + 0.6, PZ]);
-for (let x = 52; x <= 88; x += 7.2) house(x, -67, 5.8, 6 + hh(x, 9) * 2, 6, Math.round(x), 0);
-for (const [x, z] of [[62, -72], [79, -73], [66, -79.5]]) tree(x, z, 1.0);
-for (const [dx, dz, r] of [[0, 0, 0.75], [0.6, 0.2, 0.6], [-0.5, 0.25, 0.55]]) add(new THREE.SphereGeometry(r, 12, 9), M.leaf2, [69.65 + dx, D0 + r * 0.8, -79.4 + dz]);
+for (let x = 50; x <= 90; x += 7.2) house(x, -62, 5.8, 5 + hh(x, 9) * 2, 6, Math.round(x), 0);
+for (const [x, z] of [[63, -70], [78, -69.5], [74.5, -72]]) tree(x, z, 1.0);
+for (const [dx, dz, r] of [[0, 0, 0.75], [0.6, 0.2, 0.6], [-0.5, 0.25, 0.55]]) add(new THREE.SphereGeometry(r * 0.7, 12, 9), M.leaf2, [67.6 + dx, D0 + r * 0.5, -79.8 + dz]);
 // the sign the officer nails up (shot 14), and a cart on the bank
 const SIGN = [2.35, D0 + 1.55, -31.0];
 add(new THREE.CylinderGeometry(0.06, 0.06, 1.6, 8), M.rail, [SIGN[0] - 0.55, D0 + 0.8, SIGN[2] + 0.05]);
@@ -286,6 +290,7 @@ const hideAll = () => { newFrame(); cast.forEach(m => { m.visible = false; m.pos
   stars.forEach(m => { m.visible = false; }); drips.forEach(m => { m.visible = false; }); debris.forEach(d => { d.m.visible = false; }); hammer.h.visible = hammer.k.visible = false; };
 
 // ---------------- the bridge pose ----------------
+let glowAt = 0;                                               // the crack heats up in the seconds before the snap
 function poseBridge(b) {
   for (const s of deckSegs) {
     const y = deckY(s.zc, b), sl = Math.atan(deckY(s.zc + 0.5, b) - deckY(s.zc - 0.5, b)), dy = 0.98;
@@ -297,18 +302,23 @@ function poseBridge(b) {
   for (const c of chains) for (let i = 0; i < CH; i++) { const z0 = -27 + i * 2, z1 = z0 + 2; seg(c.segs[i], [c.x, chainY(z0), z0], [c.x, chainY(z1), z1], 0.09); }
   for (const h of hangers) seg(h.m, [h.x, chainY(h.z), h.z], [h.x, deckY(h.z, b) + 0.02, h.z], 0.025);
   for (const st of stays) {
-    let end = [st.x, ANCHOR[1], st.s * 37];
+    let end = [st.x, ANCHOR[1] + 0.2, st.s * 37];
     if (st.x < 0 && st.s < 0 && b.snap > 0) end = snapEnd(b.snap);
-    seg(st.m, [st.x, D0 + 8.7, st.s * 27], end, 0.1);
+    seg(st.m, [st.x, D0 + 8.7, st.s * 27], end, 0.075);
   }
   // the bolt: whole, then two halves flying apart and the eye torn off with the stay
   const u = easeOut(b.snap);
   if (b.snap > 0) { const e = snapEnd(b.snap); eye.position.set(...e); }
   else eye.position.set(...ANCHOR);
-  boltA.position.set(ANCHOR[0] - 0.12 - 0.9 * u, ANCHOR[1] + 0.5 * u - 0.9 * u * u, ANCHOR[2] - 0.3 * u); boltA.rotation.set(0, 0, Math.PI / 2 + 5 * u);
-  boltB.position.set(ANCHOR[0] + 0.12 + 0.8 * u, ANCHOR[1] + 0.7 * u - 1.0 * u * u, ANCHOR[2] + 0.2 * u); boltB.rotation.set(2 * u, 0, Math.PI / 2 - 4 * u);
-  boltHead.position.set(boltA.position.x - 0.21, boltA.position.y, boltA.position.z); boltHead.rotation.copy(boltA.rotation);
-  crack.visible = b.snap === 0; crack.position.set(...ANCHOR);
+  const pa = new THREE.Vector3(ANCHOR[0] - 0.05 - 0.9 * u, ANCHOR[1] + 0.5 * u - 0.9 * u * u, ANCHOR[2] - 0.3 * u);
+  const pb = new THREE.Vector3(ANCHOR[0] + 0.25 + 0.8 * u, ANCHOR[1] + 0.7 * u - 1.0 * u * u, ANCHOR[2] + 0.2 * u);
+  boltA.position.copy(pa); boltA.rotation.set(0, 0, Math.PI / 2 + 5 * u);
+  boltB.position.copy(pb); boltB.rotation.set(2 * u, 0, Math.PI / 2 - 4 * u);
+  const ax = new THREE.Vector3(0, -1, 0).applyEuler(boltA.rotation), bx = new THREE.Vector3(0, 1, 0).applyEuler(boltB.rotation);
+  boltHead.position.copy(pa).addScaledVector(ax, 0.2); boltHead.rotation.copy(boltA.rotation);
+  boltNut.position.copy(pb).addScaledVector(bx, 0.1); boltNut.rotation.copy(boltB.rotation);
+  crack.visible = b.snap === 0; crack.position.set(ANCHOR[0] + 0.13, ANCHOR[1], ANCHOR[2]);
+  M.crack.emissiveIntensity = 0.4 + 1.4 * glowAt;
 }
 
 // ---------------- the camera (framings ported from story.ts) ----------------
@@ -351,12 +361,12 @@ const S8d = f => dolly([7.5, 2.4, -25], [0, 2.0, -17.5], pushK(f, 1099, 0.002), 
 const S9a = f => dolly([1.5, 0.55, -24.6], [0, 0.62, -18], pushK(f, 1128, 0.0018), {fov: 40, roll: -0.03});
 const S10a = f => dolly([0.9, 0.5, -24.2], [0, 0.65, -19], pushK(f, 1208, 0.0018), {fov: 37, roll: 0.04});
 const S11a = f => zoomS([14, 10.5, -47], [-1, 7, -4], 40, pushK(f, 1295, 0.0016));
-const S12a = f => dolly([PARK[0] + 0.55, D0 + 1.5, PARK[2] - 8], [PARK[0] + 0.55, D0 + 1.75, PARK[2]], pushK(f, 1405, 0.001), {fov: 40});
-const S12b = f => dolly([PARK[0] - 1.6, D0 + 1.9, PARK[2] - 9.5], [PARK[0] + 0.4, D0 + 1.95, PARK[2]], pushK(f, 1546, 0.0015), {fov: 42});
-const S13a = f => { const F = Fz(13, f); return dolly([5.75, D0 + 2.45, F + 3.1], [0, D0 + 1.5, F + 6.5], pushK(f, 1614, 0.002), {fov: 44}); };
-const S13b = f => { const F = Fz(13, f); return dolly([4.8, D0 + 2.45, F + 4], [0, D0 + 1.3, F + 4], pushK(f, 1685, 0.0025), {fov: 40}); };
+const S12a = f => dolly([PARK[0] - 0.25, D0 + 1.6, PARK[2] - 9], [PARK[0] - 0.25, D0 + 1.45, PARK[2]], pushK(f, 1405, 0.001), {fov: 50});
+const S12b = f => dolly([PARK[0] - 1.8, D0 + 1.8, PARK[2] - 8.5], [PARK[0] - 0.2, D0 + 1.5, PARK[2]], pushK(f, 1546, 0.0015), {fov: 50});
+const S13a = f => { const F = Fz(13, f); return dolly([5.75, D0 + 1.85, F + 3.1], [0, D0 + 1.45, F + 6.5], pushK(f, 1614, 0.002), {fov: 44}); };
+const S13b = f => { const F = Fz(13, f); return dolly([4.8, D0 + 1.85, F + 4], [0, D0 + 1.3, F + 4], pushK(f, 1685, 0.0025), {fov: 40}); };
 const S14a = f => dolly([-4.7, D0 + 1.5, -40.4], [-4.6, D0 + 0.85, -33], pushK(f, 1729, 0.002), {fov: 42});
-const S14b = f => zoomS([1.3, D0 + 1.6, -36.6], [2.9, D0 + 1.3, -31.2], 42, pushK(f, 1770, 0.0025, 0.004, 24));
+const S14b = f => zoomS([1.1, D0 + 1.6, -36.6], [2.55, D0 + 1.35, -31.2], 44, pushK(f, 1770, 0.0025, 0.004, 24));
 const S15a = f => dolly([1.7, D0 + 1.75, -15.5], [0, D0 + 1.5, -9], pushK(f, 1857, 0.0025), {fov: 40});
 const S15b = f => dolly([-1.3, D0 + 1.6, -13], [0, D0 + 1.5, -7.5], pushK(f, 1890, 0.0015, 0.006, 32), {fov: 38});
 const CRANE = [[0, 18, -16], [17, 15, -44], [0, 7, 2]];
@@ -463,7 +473,7 @@ function splashAt(t) {
     if (tt <= 0 || tt > 1.6) return;
     const x0 = -3.6 + hh(i, 32) * 7.2, z0 = -25 + hh(i, 33) * 20, vu = 4 + hh(i, 34) * 6, vx = (x0 / 3.6) * (1 + hh(i, 35) * 2), vz = (hh(i, 36) - 0.5) * 2.5;
     const y = vu * tt - 4.9 * tt * tt; if (y < -0.2) return;
-    m.visible = true; m.position.set(x0 + vx * tt, y, z0 + vz * tt); m.scale.setScalar((0.22 + 0.4 * hh(i, 37)) * (1 - tt / 1.7));
+    m.visible = true; m.position.set(x0 + vx * tt, y, z0 + vz * tt); m.scale.setScalar((0.07 + 0.16 * hh(i, 37) ** 2) * (1 - tt / 1.7));
   });
 }
 // the officer hammering the rule onto the sign (shot 14): blows at 59.79, 60.33 and 61.69 s
@@ -535,7 +545,7 @@ function shot(id) {
       const c = applyCam(id, f), st = bridgeState(id, t);
       setLight(GOLDEN.has(id) ? 'golden' : 'day', c.look);
       if (id === 2 && f >= 130 && f < 134) renderer.toneMappingExposure = [9, 4, 2.2, 1.4][f - 130];     // the white flash after the hook
-      poseBridge(st); noteN = 0;
+      glowAt = id === 8 ? clamp01((t - 33.4) / 1.2) : 0; poseBridge(st); noteN = 0;
       if (id <= 8 || id === 13) column(id, t, st);
       if (id === 8) splashAt(t);
       if (id === 8 && t >= DROP1 + 0.3) debris.forEach((d, i) => { d.m.visible = true; d.m.position.set(d.x, 0.04, d.z); d.m.rotation.set(0, i, 0); });
