@@ -15,7 +15,7 @@ import {INK, drawPerson} from '/cartoon/person.js';
 
 export function makeLook(o = {}) {
   o = Object.assign({W: 1080, H: 1920, fov: 50, bg: '#141a33', fog: '#1d2546', fogDensity: 0.05, exposure: 1.05,
-                     focus: 2.3, blur: 7.0, bloom: [0.55, 0.55, 0.82], lineWidth: 2.6, seed: 11}, o);
+                     focus: 2.3, blur: 7.0, bloom: [0.55, 0.55, 0.82], lineWidth: 2.6, seed: 11, near: 0.05, far: 80}, o);
   const {W, H} = o;
   const renderer = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true});
   renderer.setPixelRatio(1); renderer.setSize(W, H);
@@ -26,7 +26,7 @@ export function makeLook(o = {}) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(o.bg);
   if (o.fogDensity) scene.fog = new THREE.FogExp2(o.fog, o.fogDensity);
-  const camera = new THREE.PerspectiveCamera(o.fov, W / H, 0.05, 80);
+  const camera = new THREE.PerspectiveCamera(o.fov, W / H, o.near, o.far);   // near/far: options (big outdoor sets need a farther far plane)
   const PEOPLE = 1, AIR = 2;   // layers: the flat people (they carry their own drawn lines) and floating dust
   const ease = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;   // slow, fast, slow
   const smooth = x => x * x * (3 - 2 * x);
@@ -405,5 +405,5 @@ function caption(text) {
     document.fonts.ready.then(() => { window.READY = true; });
   }
   window.CARTOON = {scene, camera, look: o, AIR, setLight};
-  return {THREE, scene, camera, renderer, rnd, tex, line, brush, shade, paint, add, box, person, texture, use, dust, render, renderMix, redraw, setFocus, setZoom, face, act, hands, play, rain, wet, INK, ease, smooth, at, mix, PEOPLE, AIR};
+  return {THREE, scene, camera, renderer, dof, rnd, tex, line, brush, shade, paint, add, box, person, texture, use, dust, render, renderMix, redraw, setFocus, setZoom, face, act, hands, play, rain, wet, INK, ease, smooth, at, mix, PEOPLE, AIR};
 }
