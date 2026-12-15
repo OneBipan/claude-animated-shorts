@@ -182,7 +182,7 @@ add(new THREE.ConeGeometry(3.4, 9, 4, 1), ROOF[3], [-16, D0 + 16.5, 48.5], [0, M
 function tree(x, z, s = 1) { add(new THREE.CylinderGeometry(0.18 * s, 0.24 * s, 2.2 * s, 8), M.trunk, [x, D0 + 1.1 * s, z]);
   add(new THREE.SphereGeometry(1.5 * s, 14, 10), hh(x, z) > 0.5 ? M.leaf : M.leaf2, [x, D0 + 3.0 * s, z]);
   add(new THREE.SphereGeometry(1.0 * s, 12, 9), M.leaf, [x + 0.8 * s, D0 + 2.5 * s, z + 0.3 * s]); }
-for (const [x, z] of [[-9, 30], [10, 30.5], [-24, 29.8], [26, 30.2], [-9, -30], [11, -30.4], [-30, -30], [30, -29.8], [44, 30], [-45, -30], [-14, -40], [-20, -50], [22, -36], [-9, -55], [-28, -42]]) tree(x, z, 0.9);
+for (const [x, z] of [[-9, 30], [10, 30.5], [-24, 29.8], [26, 30.2], [-9, -30], [11, -30.4], [-30, -30], [30, -29.8], [44, 30], [-45, -30], [-14, -40], [-20, -50], [-9, -55], [-28, -42]]) tree(x, z, 0.9);
 for (const s of [-1, 1]) for (let i = 0; i < 6; i++) add(new THREE.SphereGeometry(40, 20, 12), paint({color: i % 2 ? '#8fb172' : '#7ea463'}), [-150 + i * 60, D0 - 26, s * 118]);
 
 // the park with the swing (shot 12)
@@ -196,9 +196,8 @@ for (const [x, z] of [[63, -70], [78, -69.5], [74.5, -72]]) tree(x, z, 1.0);
 for (const [dx, dz, r] of [[0, 0, 0.75], [0.6, 0.2, 0.6], [-0.5, 0.25, 0.55]]) add(new THREE.SphereGeometry(r * 0.7, 12, 9), M.leaf2, [67.6 + dx, D0 + r * 0.5, -79.8 + dz]);
 // the sign the officer nails up (shot 14), and a cart on the bank
 const SIGN = [2.35, D0 + 1.55, -31.0];
-add(new THREE.CylinderGeometry(0.06, 0.06, 1.6, 8), M.rail, [SIGN[0] - 0.55, D0 + 0.8, SIGN[2] + 0.05]);
-add(new THREE.CylinderGeometry(0.06, 0.06, 1.6, 8), M.rail, [SIGN[0] + 0.55, D0 + 0.8, SIGN[2] + 0.05]);
-box(1.6, 0.9, 0.06, M.sign, SIGN, 0.01);
+const signParts = [add(new THREE.CylinderGeometry(0.06, 0.06, 1.6, 8), M.rail, [SIGN[0] - 0.55, D0 + 0.8, SIGN[2] + 0.05]),
+  add(new THREE.CylinderGeometry(0.06, 0.06, 1.6, 8), M.rail, [SIGN[0] + 0.55, D0 + 0.8, SIGN[2] + 0.05]), box(1.6, 0.9, 0.06, M.sign, SIGN, 0.01)];   // only after the rule (shots 14-15)
 const hammer = {h: add(cyl, M.rail, [0, 0, 0]), k: add(new THREE.BoxGeometry(0.16, 0.07, 0.07), M.iron, [0, 0, 0])};
 box(1.3, 0.5, 0.8, M.plank, [-3.8, D0 + 0.65, -38.0], 0.03, [0, 0.6, 0]);
 for (const s of [-1, 1]) add(new THREE.CylinderGeometry(0.35, 0.35, 0.08, 16), M.rail, [-3.8 + s * 0.42 * Math.cos(0.6), D0 + 0.35, -38.0 - s * 0.42 * Math.sin(0.6)], [Math.PI / 2, 0, -0.6 + Math.PI / 2]);
@@ -279,7 +278,7 @@ const place = (m, x, y, z) => { m.position.set(x, y + m.userData.h / 2, z); m.vi
 // whistled notes, splash drops, floating debris, dizzy stars, drips
 const notes = Array.from({length: 24}, () => { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.17, 0.21), new THREE.MeshBasicMaterial({map: noteT, transparent: true, depthWrite: false}));
   m.layers.set(L.AIR); scene.add(m); return m; });
-const splash = Array.from({length: 90}, (_, i) => add(new THREE.IcosahedronGeometry(1, 0), M.splash, [0, -5, 0], [hh(i, 1) * 3, hh(i, 2) * 3, 0], false));
+const splash = Array.from({length: 90}, (_, i) => add(new THREE.IcosahedronGeometry(1, 2), M.splash, [0, -5, 0], [hh(i, 1) * 3, hh(i, 2) * 3, 0], false));
 const debris = [];
 for (let i = 0; i < 9; i++) debris.push({m: add(new THREE.CylinderGeometry(0.15, 0.13, 0.24, 14), M.hat, [0, 0, 0]), x: -3.4 + hh(i, 11) * 6.8, z: -23.2 + hh(i, 12) * 12, k: 'hat'});
 for (let i = 0; i < 7; i++) debris.push({m: add(new THREE.BoxGeometry(1.4, 0.08, 0.22), M.plank, [0, 0, 0]), x: -4 + hh(i, 13) * 8, z: -24 + hh(i, 14) * 14, k: 'plank'});
@@ -354,7 +353,7 @@ const S6c = f => { const F = Fz(6, f); return zoomS([3, D0 + 1.1, F - 6.2], [0, 
 const S7a = f => { const F = Fz(7, f); return zoomS([-3.0, D0 + 1.4, F - 11], [0, D0 + 1.7, F + 3], 46, pushK(f, 823, 0.002), {roll: -0.03}); };
 const S7b = f => { const F = Fz(7, f); return dolly([-5.4, D0 + 4.6, F - 2.0], [-2.7, D0 + 3.4, F + 2.5], pushK(f, 871, 0.003), {fov: 40, roll: 0.02}); };
 const S7c = f => { const F = Fz(7, f); return dolly([0, D0 + 1.8, F - 3.7], [0, D0 + 1.75, F + 0.3], pushK(f, 925, 0.0025), {fov: 36}); };
-const S8a = f => dolly([-2.35, D0 + 1.25, -38.9], [ANCHOR[0], ANCHOR[1] + 0.3, ANCHOR[2]], pushK(f, 987, 0.0025, 0.006, 35), {fov: 34});
+const S8a = f => dolly([ANCHOR[0] - 1.25, ANCHOR[1] + 0.45, ANCHOR[2] - 1.15], [ANCHOR[0] + 0.02, ANCHOR[1] + 0.02, ANCHOR[2]], pushK(f, 987, 0.0025, 0.006, 35), {fov: 32});
 const S8b = f => { const u = glide((f - 1039) / 22); return {pos: [0.9, D0 + 2.2 + 0.3 * u, -41.2 - 0.4 * u], look: [-2.9 - 0.2 * u, ANCHOR[1] + 1.6 + 1.0 * u, -35 + 1.2 * u], fov: 38, roll: 0.04}; };
 const S8c = f => dolly([4.5, 15, -45], [0, 3.2, -14], pushK(f, 1062, 0.0025), {fov: 42});
 const S8d = f => dolly([7.5, 2.4, -25], [0, 2.0, -17.5], pushK(f, 1099, 0.002), {fov: 44, roll: -0.04});
@@ -363,8 +362,8 @@ const S10a = f => dolly([0.9, 0.5, -24.2], [0, 0.65, -19], pushK(f, 1208, 0.0018
 const S11a = f => zoomS([14, 10.5, -47], [-1, 7, -4], 40, pushK(f, 1295, 0.0016));
 const S12a = f => dolly([PARK[0] - 0.25, D0 + 1.6, PARK[2] - 9], [PARK[0] - 0.25, D0 + 1.45, PARK[2]], pushK(f, 1405, 0.001), {fov: 50});
 const S12b = f => dolly([PARK[0] - 1.8, D0 + 1.8, PARK[2] - 8.5], [PARK[0] - 0.2, D0 + 1.5, PARK[2]], pushK(f, 1546, 0.0015), {fov: 50});
-const S13a = f => { const F = Fz(13, f); return dolly([5.75, D0 + 1.85, F + 3.1], [0, D0 + 1.45, F + 6.5], pushK(f, 1614, 0.002), {fov: 44}); };
-const S13b = f => { const F = Fz(13, f); return dolly([4.8, D0 + 1.85, F + 4], [0, D0 + 1.3, F + 4], pushK(f, 1685, 0.0025), {fov: 40}); };
+const S13a = f => { const F = Fz(13, f); return dolly([1.9, D0 + 1.75, F - 5.5], [0, D0 + 1.35, F + 2.5], pushK(f, 1614, 0.002), {fov: 44}); };
+const S13b = f => { const F = Fz(13, f); return dolly([2.25, D0 + 1.55, F + 0.6], [-0.6, D0 + 1.25, F + 5], pushK(f, 1685, 0.0025), {fov: 42}); };
 const S14a = f => dolly([-4.7, D0 + 1.5, -40.4], [-4.6, D0 + 0.85, -33], pushK(f, 1729, 0.002), {fov: 42});
 const S14b = f => zoomS([1.1, D0 + 1.6, -36.6], [2.55, D0 + 1.35, -31.2], 44, pushK(f, 1770, 0.0025, 0.004, 24));
 const S15a = f => dolly([1.7, D0 + 1.75, -15.5], [0, D0 + 1.5, -9], pushK(f, 1857, 0.0025), {fov: 40});
@@ -553,7 +552,7 @@ function shot(id) {
       if (id === 12) swingAt(t);
       if (id === 14) { bankSoldiers(t); officerAt(t); }
       if (id === 15) tourists(t);
-      kid.visible = id === 12; parent.visible = id === 12;
+      kid.visible = id === 12; parent.visible = id === 12; signParts.forEach(m => { m.visible = id >= 14; });
       if (id !== 12) { kid.position.y = parent.position.y = -50; }
     }};
 }
