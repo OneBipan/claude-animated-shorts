@@ -27,7 +27,7 @@ jobs:
           S=$(date +%s)
           FRAMES_FILE=/tmp/n node cartoon25d/cartoon/make.mjs "${{ inputs.scene }}" out/still.png --at "${{ inputs.mode == 'stills' && inputs.at || '0' }}"
           echo "stills took $(( $(date +%s) - S )) s"
-          read N FPS < /tmp/n; echo "frames=$N" >> $GITHUB_OUTPUT; echo "fps=$FPS" >> $GITHUB_OUTPUT
+          read N FPS < <(cat /tmp/n; echo); echo "frames=$N" >> $GITHUB_OUTPUT; echo "fps=$FPS" >> $GITHUB_OUTPUT
           J=${{ inputs.jobs }}; [ "${{ inputs.mode }}" = video ] || J=0
           echo "idx=$(python3 -c "print(list(range($J)))")" >> $GITHUB_OUTPUT
           echo "$N frames at $FPS fps"
@@ -74,5 +74,6 @@ jobs:
           V=$(ffprobe -v error -select_streams v -count_packets -show_entries stream=nb_read_packets -of default=nw=1:nk=1 final/cartoon.mp4)
           [ "$V" = "${{ needs.plan.outputs.frames }}" ] || { echo "joined $V frames, want ${{ needs.plan.outputs.frames }}"; exit 1; }
           ffprobe -v error -show_entries format=duration:stream=width,height -of compact final/cartoon.mp4
+          ffmpeg -v error -y -i final/cartoon.mp4 -vf "fps=1,scale=270:-1,tile=8x9:padding=4:margin=8:color=white" -frames:v 1 final/contact_sheet.png
       - uses: actions/upload-artifact@v4
         with: { name: cartoon-final, path: final/, retention-days: 7 }
